@@ -27,7 +27,7 @@
         document.body.appendChild(a);
         a.click();
         status.textContent = 'downloaded ' + name + ' (' + blob.size + ' bytes)';
-      }, 'image/png');
+      }, 'image/jpeg', 0.85);
     } catch (e) {
       status.textContent = 'ERROR: ' + e.message;
     }
