@@ -3,7 +3,7 @@
 // directory and writes dossier.json there with buildDossier from the
 // kit's vendor/makefun-game.ts. Outside the grader, MAKEFUN_OUTPUT_DIR
 // stands in for /output. Standard library only; run twice, same bytes.
-import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -48,7 +48,9 @@ function main(): void {
   const outDir = resolve(process.env.MAKEFUN_OUTPUT_DIR ?? '/output');
   checkEmberCaps(EMBER_CAPS);
 
-  rmSync(outDir, { recursive: true, force: true });
+  // Never remove or recreate the output directory itself: in the
+  // grader it is a mount point owned by root, and removing it fails
+  // with EACCES. It starts empty, so just make sure it exists.
   mkdirSync(outDir, { recursive: true });
   cpSync(join(repoRoot, 'game'), join(outDir, 'game'), { recursive: true });
   cpSync(join(repoRoot, 'screenshots'), join(outDir, 'screenshots'), { recursive: true });
