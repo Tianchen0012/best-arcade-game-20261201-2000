@@ -5,13 +5,15 @@
 <iframe id="f" style="border:0;width:1280px;height:800px" src=""></iframe>
 <br><button id="dl" style="font-size:24px;padding:12px 24px">DOWNLOAD SCREENSHOT</button>
 <span id="status">loading…</span>
+<br><textarea id="dataurl" readonly rows="4" cols="100" placeholder="data URL appears here"></textarea>
 <script>
   const q = new URLSearchParams(location.search);
   const shot = q.get('shot') || 'start';
   const seed = q.get('seed') || '1';
-  const name = q.get('name') || (shot + '.png');
+  const name = q.get('name') || (shot + '.jpg');
   const f = document.getElementById('f');
   const status = document.getElementById('status');
+  const ta = document.getElementById('dataurl');
   f.src = 'index.html?shot=' + encodeURIComponent(shot) + '&seed=' + encodeURIComponent(seed);
   function capture() {
     try {
@@ -20,13 +22,14 @@
       const c = document.createElement('canvas');
       c.width = 1280; c.height = 800;
       c.getContext('2d').drawImage(src, 0, 0);
+      ta.value = c.toDataURL('image/jpeg', 0.85);
       c.toBlob(function (blob) {
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         a.download = name;
         document.body.appendChild(a);
         a.click();
-        status.textContent = 'downloaded ' + name + ' (' + blob.size + ' bytes)';
+        status.textContent = 'downloaded ' + name + ' (' + blob.size + ' bytes) dataurl_len=' + ta.value.length;
       }, 'image/jpeg', 0.85);
     } catch (e) {
       status.textContent = 'ERROR: ' + e.message;
