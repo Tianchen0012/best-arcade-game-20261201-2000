@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>shot capture</title></head>
+<body style="margin:0;background:#000">
+<iframe id="f" style="border:0;width:1280px;height:800px" src=""></iframe>
+<br><button id="dl" style="font-size:24px;padding:12px 24px">DOWNLOAD SCREENSHOT</button>
+<span id="status">loading…</span>
+<script>
+  const q = new URLSearchParams(location.search);
+  const shot = q.get('shot') || 'start';
+  const seed = q.get('seed') || '1';
+  const name = q.get('name') || (shot + '.png');
+  const f = document.getElementById('f');
+  const status = document.getElementById('status');
+  f.src = 'index.html?shot=' + encodeURIComponent(shot) + '&seed=' + encodeURIComponent(seed);
+  function capture() {
+    try {
+      const doc = f.contentDocument;
+      const src = doc.getElementById('game');
+      const c = document.createElement('canvas');
+      c.width = 1280; c.height = 800;
+      c.getContext('2d').drawImage(src, 0, 0);
+      c.toBlob(function (blob) {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        status.textContent = 'downloaded ' + name + ' (' + blob.size + ' bytes)';
+      }, 'image/png');
+    } catch (e) {
+      status.textContent = 'ERROR: ' + e.message;
+    }
+  }
+  document.getElementById('dl').addEventListener('click', capture);
+  f.addEventListener('load', function () { setTimeout(capture, 1500); });
+</script>
+</body>
+</html>
